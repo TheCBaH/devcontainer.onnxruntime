@@ -1,0 +1,17 @@
+--- a/onnxruntime/contrib_ops/cuda/moe/moe_packed.cc
++++ b/onnxruntime/contrib_ops/cuda/moe/moe_packed.cc
+@@ -5746,2 +5746,4 @@
+   const auto t_prep = std::chrono::steady_clock::now();
++  std::vector<float> fused_out;
++#if ORT_MOE_PACKED_CPU_X86_64
+   const auto elapsed_us = [](std::chrono::steady_clock::time_point a, std::chrono::steady_clock::time_point b) {
+@@ -5758,4 +5760,2 @@
+   }();
+-  std::vector<float> fused_out;
+-#if ORT_MOE_PACKED_CPU_X86_64
+   if (use_q8_dot && fused_enabled) {
+@@ -5781,4 +5781,2 @@
+   }
+-#else
+-  static_cast<void>(fused_enabled);
+ #endif

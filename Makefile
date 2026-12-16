@@ -26,6 +26,14 @@ ARGS.coreml    = $(ARGS.base) --use_coreml
 SAMPLE_SRC    = onnxruntime/samples/cxx
 ORT_HEADER_DIR = $(abspath onnxruntime/include/onnxruntime/core/session)
 
+ifneq ($(filter aarch64 arm64,$(shell uname -m)),)
+cuda.ort tensorrt.ort cuda.tests tensorrt.tests: patch-moe
+
+.PHONY: patch-moe
+patch-moe: patches/moe-packed-arm64.patch onnxruntime
+	git -C onnxruntime apply --reverse --check --quiet ../$< || git -C onnxruntime apply ../$<
+endif
+
 %.ort: onnxruntime/CMakeLists.txt FORCE
 	$(BUILD_SCRIPT) --build_dir build.$(basename $@)/$(OS) $(ARGS.$(basename $@)) --update --build --skip_tests
 
